@@ -29,9 +29,4 @@ public record ProductsState : IBencodable
 
         ProductIds = l.ToList(StateExtensions.ToGuid);
     }
-
-    public ProductsState(List bencoded)
-    {
-        ProductIds = bencoded.ToList(StateExtensions.ToGuid);
-    }
 }
