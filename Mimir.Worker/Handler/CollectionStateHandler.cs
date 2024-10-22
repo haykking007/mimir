@@ -1,12 +1,21 @@
-using Lib9c.Models.States;
-using Mimir.MongoDB.Bson;
+using Mimir.Worker.Client;
+using Mimir.Worker.Initializer;
+using Mimir.Worker.Services;
+using Mimir.Worker.StateDocumentConverter;
+using ILogger = Serilog.ILogger;
 
 namespace Mimir.Worker.Handler;
 
-public class CollectionStateHandler : IStateDiffHandler
-{
-    public MimirBsonDocument ConvertToDocument(StateDiffContext context)
-    {
-        return new CollectionDocument(context.Address, new CollectionState(context.RawState));
-    }
-}
+public sealed class CollectionStateHandler(
+    MongoDbService dbService,
+    IStateService stateService,
+    IHeadlessGQLClient headlessGqlClient,
+    IInitializerManager initializerManager,
+    ILogger logger)
+    : BaseDiffHandler("collection",
+        new CollectionStateDocumentConverter(),
+        dbService,
+        stateService,
+        headlessGqlClient,
+        initializerManager,
+        logger);
